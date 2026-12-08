@@ -3,7 +3,7 @@
 A native PS Vita port of LEGO Racers (1999), built on
 [racers-portable](https://github.com/isledecomp/racers-portable), the SDL3 port of the
 [LEGO Racers decompilation](https://github.com/isledecomp/racers). This repository is a fork
-of racers-portable; the port lives on the `vita` branch, and `master` mirrors upstream.
+of racers-portable: `main` is the port, `master` mirrors upstream for merging.
 
 The game runs on a stock Vita at stock clocks (333 / 222 / 111 MHz), with no overclock. The
 target is "no heavier than a retail Vita 3D game".

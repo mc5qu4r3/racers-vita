@@ -28,4 +28,4 @@ python3 tools/vita/parse_core.py <psp2core dump>           # decode a crash agai
 Test levers are read from `ux0:data/racers/env.txt` (`KEY=VALUE` per line); see the
 "Testing aids" list in the top-level CLAUDE.md.
 
-Branches: `master` mirrors upstream racers-portable; `vita` is the port integration branch.
+Branches: `main` is the port; `master` mirrors upstream racers-portable for merging.
