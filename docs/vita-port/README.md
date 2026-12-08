@@ -3,8 +3,9 @@
 Private, educational project built on the LEGO Racers decompilation and racers-portable.
 Nothing here is for distribution; the game data comes from the owner's own PC copy.
 
-- `devlog/` — dated development logs: what was done, what broke, the real cause, the fix,
-  and the lesson. Kept as we go so other porting projects can reuse what was learned.
+The dated development logs (what was done, what broke, the real cause, the fix, and the
+lesson, kept so other porting projects can reuse what was learned) are maintained in a
+separate private repository, `vita-dev-notes`, under `lego-racers/`.
 
 Build:
 
@@ -27,4 +28,4 @@ python3 tools/vita/parse_core.py <psp2core dump>           # decode a crash agai
 Test levers are read from `ux0:data/racers/env.txt` (`KEY=VALUE` per line); see the
 "Testing aids" list in the top-level CLAUDE.md.
 
-Branches: `main` mirrors upstream racers-portable; `vita` is the port integration branch.
+Branches: `master` mirrors upstream racers-portable; `vita` is the port integration branch.

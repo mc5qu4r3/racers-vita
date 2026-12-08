@@ -32,3 +32,6 @@ GolDP.dll
 *.log
 
 .cache/
+
+# Vita development logs live in the private vita-dev-notes repository
+/docs/vita-port/devlog/
