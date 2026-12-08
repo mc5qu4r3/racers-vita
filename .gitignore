@@ -32,3 +32,5 @@ GolDP.dll
 *.log
 
 .cache/
+
+/docs/vita-port/devlog/

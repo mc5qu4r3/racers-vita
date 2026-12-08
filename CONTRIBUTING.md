@@ -1,5 +1,12 @@
 # Contributing
 
+> **This is the PS Vita port fork ([racers-vita](https://github.com/mc5qu4r3/racers-vita)).**
+> The port itself is merged into [racers-portable](https://github.com/isledecomp/racers-portable):
+> changes to the GXM renderer, `packaging/vita/`, the Vita behaviour in `main.cpp` or the hooks
+> tagged `[library:...]` go there as pull requests, and reach this fork by merge. This fork takes
+> changes to its own additions only: the release builds, `tools/vita/`, `tools/data/` and the
+> docs. Everything below is upstream's guide.
+
 ## General Guidelines
 
 If you feel fit to contribute, feel free to create a pull request! Someone will review and merge it (or provide feedback) as soon as possible.

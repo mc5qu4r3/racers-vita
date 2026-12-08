@@ -1,70 +1,126 @@
-# LEGO Racers, portable
+# LEGO Racers for the PlayStation Vita
 
-This initiative is a portable version of LEGO Racers (1999) based on the [decompilation project](https://github.com/isledecomp/racers). Our primary goal is to transform the codebase to achieve platform independence, thereby enhancing compatibility across various systems while preserving the original game's experience as faithfully as possible.
+A native PS Vita port of LEGO Racers (1999), built on
+[racers-portable](https://github.com/isledecomp/racers-portable), the SDL3 port of the
+[LEGO Racers decompilation](https://github.com/isledecomp/racers). The port itself is merged
+into racers-portable; this fork adds the release builds, the device tooling (`tools/vita/`,
+`tools/data/`) and the port's documentation on top of upstream's `master`.
 
-Please note: this project is primarily dedicated to achieving platform independence without altering the core gameplay or rewriting code for improvement's sake. While those are worthwhile objectives, they are not within the scope of this project.
+The game runs on a stock Vita at stock clocks (333 / 222 / 111 MHz), with no overclock. The
+target is "no heavier than a retail Vita 3D game".
 
-## Status
+**You need your own copy of LEGO Racers.** Nothing from the game ships here: no executable,
+no data, no music, no movies. The port reads the data files from a PC installation of the game.
 
-| Platform | Status |
+## What works
+
+- The whole game, played on the device from start to finish: intro movies, menus, driver's
+  license, car and driver builders, every circuit, sound and music, saving and loading.
+- The race renders at the Vita's full 960x544 with 4x MSAA on a native GXM renderer. The menus,
+  loading screens and 2D cinematics are the game's fixed 640x480 layouts, stretched to the
+  screen.
+- The three intro movies (Indeo 5 AVI) decode on a second core with sound fed ahead of the
+  picture, and any button skips them, the LEGO logo included.
+- Face buttons that behave like a console game in the menus: Cross selects, Circle goes back,
+  Square deletes a letter in name entry, L/R or the D-pad pick letters.
+- A LiveArea bubble with cover-art icon, background and startup image.
+- Crash dumps decode against the build with `tools/vita/parse_core.py`.
+
+## Installing on a Vita
+
+Requirements: a Vita with HENkaku or h-encore and VitaShell, and the PC game (CD or an
+installed copy).
+
+1. **Download `LEGORacers-1.0.1.vpk`** from the
+   [latest release](https://github.com/mc5qu4r3/racers-vita/releases/latest).
+2. **Get the game data** from your PC copy: `LEGO.JAM`, the `*.TUN` music files and the `*.AVI`
+   intro movies, from the folder where the game is installed. If you only have the CD and do
+   not want to install the game, `tools/data/isextract.py` unpacks its InstallShield cabinet:
+   ```
+   python3 tools/data/isextract.py <cd>/data1.hdr <cd>/data1.cab extract <outdir>
+   ```
+3. **Copy everything to the Vita** with VitaShell, over USB or its FTP server (press Select
+   in VitaShell to start it, it shows the address):
+   - the data files to `ux0:data/racers/`
+   - the VPK anywhere, for example `ux0:/`
+4. **Install the VPK** in VitaShell: go to the file and press X.
+
+The game then appears as a bubble on the LiveArea.
+
+## Controls
+
+Race, in the order the game lists its default bindings:
+
+| Button | Action |
 | - | - |
-| Windows (x64) | [![CI](https://github.com/isledecomp/racers-portable/actions/workflows/ci.yml/badge.svg)](https://github.com/isledecomp/racers-portable/actions/workflows/ci.yml) |
-| macOS (arm64) | [![CI](https://github.com/isledecomp/racers-portable/actions/workflows/ci.yml/badge.svg)](https://github.com/isledecomp/racers-portable/actions/workflows/ci.yml) |
-| Linux (x64) | [![CI](https://github.com/isledecomp/racers-portable/actions/workflows/ci.yml/badge.svg)](https://github.com/isledecomp/racers-portable/actions/workflows/ci.yml) |
-| [Web](https://warp.parts) | [![CI](https://github.com/isledecomp/racers-portable/actions/workflows/ci.yml/badge.svg)](https://github.com/isledecomp/racers-portable/actions/workflows/ci.yml) |
+| Left stick / D-pad | Steer |
+| Cross | Accelerate |
+| Square | Brake / reverse |
+| L | Use power-up |
+| R | Power slide |
+| Triangle | Change camera |
+| Circle | Look back |
+| Select | Toggle HUD |
+| Start | Pause |
 
-We are actively working to support more platforms. If you have experience with a particular platform, we encourage you to contribute to `racers-portable`.
+Menus: Cross selects, Circle is the back arrow, Square deletes a letter while naming a driver,
+Left/Right or L/R change the letter. The touchscreen is off by default (see below).
 
-## Usage
+## Settings: `ux0:data/racers/env.txt`
 
-**An existing copy of LEGO Racers is required to use this project.**
+The Vita has no command line, so optional settings go in a text file, one `KEY=VALUE` per line.
+The file is optional; the defaults are the Vita screen at 960x544, stretched menus, and the
+touchscreen off.
 
-Place the built `LEGORacers` executable next to the game's data files (`LEGO.JAM`, the `*.TUN` music files, and the intro `*.AVI` movies), or point it at them with `--path <directory>`. The original game's command-line arguments (`-window`, `-novideo`, `-horzres`, `-vertres`, …) are supported, plus:
+| Line | Effect |
+| - | - |
+| `RACERS_ARGS=--scale letterbox` | Pass the game's command-line options. `--scale letterbox` keeps 4:3 menus with black bars; `-novideo` skips all movies; `--language <index>` picks the language. |
+| `RACERS_SKIP_MOVIES=lmicmp.avi,hvscmp.avi,introcmp.avi` | Skip the named intro movies without showing a frame (the LEGO logo, the High Voltage Software logo, the story intro). |
+| `RACERS_GXM_MSAA=0` | Anti-aliasing level: `0`, `2` or `4` (default 4). |
+| `RACERS_TOUCH=1` | Turn on the touch controls: drag the left half of the screen to steer, on-screen buttons for power-up, slide and brake, tap-to-click in menus. |
+| `RACERS_GL_STATS=1` | Log draw counts and frame times every 100 frames to `racers.log`. |
+| `RACERS_VITA_CLOCKS=cpu,bus,gpu` | Clocks in MHz at start (stock is `333,222,111`), to measure lower settings. |
 
-- `--renderer sdlgpu|opengl3|opengles3` — select the render backend: SDL3 GPU (default; Vulkan/Metal/Direct3D 12), OpenGL 3.3, or OpenGL ES 3.0 / WebGL2. It can also be changed in-game under Options → Video (the game relaunches to apply it).
-- `--scale letterbox|stretch` — fullscreen scaling: keep the 4:3 aspect ratio with black bars (default) or fill the screen.
-- `--resolution native|original` — render 3D at the display resolution (default) or at the game's original 640x480, upscaled.
-- `--language <index>` — seeds the language selection the original stored in the registry.
-
-Alt+Enter toggles fullscreen. The intro movies play from the original Indeo 5 AVIs.
-
-## PlayStation Vita
-
-The Vita build needs [vitasdk](https://vitasdk.org/):
-
-```bash
-cmake -S . -B build-vita -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake -DCMAKE_BUILD_TYPE=Release
-cmake --build build-vita        # -> build-vita/LEGORacers.vpk
-```
-
-Install the VPK with VitaShell and copy the game's data files (`LEGO.JAM`, the `*.TUN` music and the `*.AVI` movies) to `ux0:data/racers/`. The log is written to `ux0:data/racers/racers.log`. There is no command line on the Vita: an optional `ux0:data/racers/env.txt` with one `KEY=VALUE` per line sets the `RACERS_*` variables listed in [CLAUDE.md](CLAUDE.md), and `RACERS_ARGS=...` passes command-line options (the defaults are `-horzres 960 -vertres 544` and `--scale stretch`; the touchscreen is off unless `RACERS_TOUCH=1`). The race renders at the full 960x544 with 4x MSAA on a native GXM backend; the menus keep their 640x480 layout, scaled. The GXM shaders are tracked as prebuilt `.gxp` files next to their `.cg` sources and are recompiled by the build when `psp2cgc` is available.
-
-## Library substitutions
-
-To achieve our goal of platform independence, we need to replace any Windows-only libraries with platform-independent alternatives. This ensures that our codebase remains versatile and compatible across various systems. The following table serves as an overview of major libraries / subsystems and their chosen replacements.
-
-| Library/subsystem | Substitution | Status |
-| - | - | - |
-| Window, Events | [SDL3](https://www.libsdl.org/) | ✅ |
-| Filesystem | [SDL3](https://www.libsdl.org/), POSIX shims | ✅ |
-| Threads, Mutexes (Synchronization) | [SDL3](https://www.libsdl.org/) | ✅ |
-| Keyboard/Mouse, DirectInput (Input) | [SDL3](https://www.libsdl.org/) | ✅ |
-| Joystick/Gamepad + Force Feedback, DirectInput (Input) | [SDL3](https://www.libsdl.org/) | ✅ |
-| WinMM (timers), DirectSound (Audio) | [SDL3](https://www.libsdl.org/), [miniaudio](https://miniaud.io/) | ✅ |
-| DirectDraw (2D video) | [SDL3](https://www.libsdl.org/) | ✅ |
-| Direct3D immediate mode (3D rendering) | [SDL3 GPU](https://www.libsdl.org/) (default; Vulkan/Metal/D3D12), OpenGL 3.3, and OpenGL ES 3.0 / WebGL2 | ✅ |
-| DirectShow, Indeo 5 (Video playback) | In-tree AVI demuxer + Indeo 5 decoder (vendored from [FFmpeg](https://ffmpeg.org/) n4.4.4, byte-exact against ffmpeg), [SDL3](https://www.libsdl.org/) | ✅ |
-| Windows Registry (Language selection) | Command line (`--language`) | ✅ |
+The log is `ux0:data/racers/racers.log`; `python3 tools/vita/deploy.py --host <vita-ip> log`
+fetches it.
 
 ## Building
 
-This project uses the [CMake](https://cmake.org/) build system, which allows for a high degree of versatility regarding compilers and development environments.
+Needs [vitasdk](https://vitasdk.org/) and CMake 3.25 or newer.
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build build
+export VITASDK=/usr/local/vitasdk
+export PATH=$VITASDK/bin:$PATH
+cmake -S . -B build-vita -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build-vita        # -> build-vita/LEGORacers.vpk
 ```
 
-## Contributing
+The GXM shaders are tracked as prebuilt `.gxp` files next to their `.cg` sources
+(`miniwin/src/d3d/backends/gxm/shaders/`) and embedded into the executable, so no Cg compiler is
+needed. With `psp2cgc` on the PATH a changed `.cg` is recompiled by the build; without it the
+build warns when a source is newer than its `.gxp`.
 
-If you're interested in helping or contributing to this project, check out the [CONTRIBUTING](/CONTRIBUTING.md) page.
+For the edit, build, test loop: `deploy.py eboot` overwrites just the executable of the
+installed app, so the VPK is installed once and later builds take seconds.
+
+```bash
+python3 tools/vita/deploy.py --host <vita-ip> eboot
+```
+
+## Credits and license
+
+- [isledecomp/racers](https://github.com/isledecomp/racers) for the decompilation and
+  [isledecomp/racers-portable](https://github.com/isledecomp/racers-portable) for the SDL3
+  port this is built on. Upstream's README, library table and contribution guide apply to the
+  shared code.
+- [isle-portable](https://github.com/isledecomp/isle-portable)'s Vita build was the model for
+  the GXM backend.
+- [vitasdk](https://vitasdk.org/), [SDL3](https://www.libsdl.org/),
+  [miniaudio](https://miniaud.io/), the Indeo 5 decoder from [FFmpeg](https://ffmpeg.org/).
+
+The code is under the [LGPL 3.0](LICENSE), like upstream.
+
+This is an unofficial fan project. It is not affiliated with, endorsed by or supported by the
+LEGO Group, Sony Interactive Entertainment or the original developers and publishers. LEGO,
+LEGO Racers and PlayStation Vita are trademarks of their respective owners. This project
+contains no game content and requires an original copy of the game.
